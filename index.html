@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>kisOyunu</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -19,9 +20,10 @@
     }
     #unity-canvas {
       position: fixed;
-      inset: 0;
-      width: 100vw !important;
-      height: 100dvh !important;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       display: block;
       background: #0a1426;
       touch-action: none;
@@ -69,8 +71,23 @@
     var cubuk = document.querySelector("#cubuk-ic");
     var yuzde = document.querySelector("#yukleme-yuzde");
 
-    // iPhone 3x Retina cozunurlugunu 1.25x ile sinirla -> WebGL'de 4-6 kat daha yuksek FPS!
-    var mobilDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    // iPhone yan cevrildiginde canvas'i tam ekrana yeniden oturtur!
+    function ekraniSigdir() {
+      try {
+        var w = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+        var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+        window.scrollTo(0, 0);
+      } catch (e) {}
+    }
+    window.addEventListener("resize", ekraniSigdir);
+    window.addEventListener("orientationchange", function() { setTimeout(ekraniSigdir, 250); });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", ekraniSigdir);
+    ekraniSigdir();
+
+    // WebGL'de hem PC hem iPhone'da 60 FPS icin 1x olcek (kasmayi tamamen bitirir!)
+    var mobilDpr = 1;
 
     var config = {
       dataUrl: "Build/KisOyunuSon.data",
@@ -89,6 +106,7 @@
       yuzde.textContent = "Yükleniyor... %" + p;
     }).then(function() {
       yukleme.style.display = "none";
+      ekraniSigdir();
     }).catch(function(err) {
       yuzde.textContent = "Hata: " + err;
     });
