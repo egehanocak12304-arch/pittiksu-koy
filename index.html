@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>kisOyunu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a1426;
+      touch-action: none;
+      position: fixed;
+      inset: 0;
+    }
+    #unity-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw !important;
+      height: 100dvh !important;
+      display: block;
+      background: #0a1426;
+      touch-action: none;
+    }
+    #yukleme-ekrani {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #0c1b33 0%, #163154 100%);
+      color: #eef6ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      z-index: 10;
+    }
+    #yukleme-ekrani h1 { font-size: 28px; margin-bottom: 16px; letter-spacing: 2px; }
+    #cubuk-dis {
+      width: min(320px, 75vw);
+      height: 14px;
+      background: rgba(255,255,255,0.16);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    #cubuk-ic {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #4cc3ff, #b8eaff);
+      transition: width 0.15s ease;
+    }
+    #yukleme-yuzde { margin-top: 10px; font-size: 14px; opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="yukleme-ekrani">
+    <h1>KIŞ KÖYÜ</h1>
+    <div id="cubuk-dis"><div id="cubuk-ic"></div></div>
+    <div id="yukleme-yuzde">Yükleniyor... %0</div>
+  </div>
+  <script src="Build/KisOyunuSon.loader.js"></script>
+  <script>
+    var canvas = document.querySelector("#unity-canvas");
+    var yukleme = document.querySelector("#yukleme-ekrani");
+    var cubuk = document.querySelector("#cubuk-ic");
+    var yuzde = document.querySelector("#yukleme-yuzde");
+
+    // iPhone 3x Retina cozunurlugunu 1.25x ile sinirla -> WebGL'de 4-6 kat daha yuksek FPS!
+    var mobilDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+
+    var config = {
+      dataUrl: "Build/KisOyunuSon.data",
+      frameworkUrl: "Build/KisOyunuSon.framework.js",
+      codeUrl: "Build/KisOyunuSon.wasm",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "kisOyunu",
+      productVersion: "0.1.0",
+      devicePixelRatio: mobilDpr
+    };
+
+    createUnityInstance(canvas, config, function(progress) {
+      var p = Math.round(progress * 100);
+      cubuk.style.width = p + "%";
+      yuzde.textContent = "Yükleniyor... %" + p;
+    }).then(function() {
+      yukleme.style.display = "none";
+    }).catch(function(err) {
+      yuzde.textContent = "Hata: " + err;
+    });
+  </script>
+</body>
+</html>
